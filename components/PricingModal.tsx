@@ -74,17 +74,20 @@ function RazorpayCheckoutButton({
         throw new Error(err.error || "Failed to create order");
       }
 
-      const { orderId, amount, currency } = await orderRes.json();
+      const data = await orderRes.json();
+      const orderId = data.order_id || data.orderId;
+      const amount = data.amount;
+      const currency = data.currency;
 
       // 2. Load Razorpay checkout script
       const loaded = await loadRazorpayScript();
       if (!loaded) {
-        throw new Error("Failed to load Razorpay. Please try again.");
+        throw new Error("Failed to load Razorpay SDK. Please try again.");
       }
 
       // 3. Open Razorpay popup
       const options = {
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        key: data.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount,
         currency,
         name: "AI Agent",
@@ -109,6 +112,7 @@ function RazorpayCheckoutButton({
 
           if (!verifyRes.ok) {
             toast.error("Payment verification failed. Contact support.");
+            setLoading(false);
             return;
           }
 
@@ -122,6 +126,7 @@ function RazorpayCheckoutButton({
         },
         modal: {
           ondismiss: () => {
+            toast.info("Payment checkout cancelled.");
             setLoading(false);
           },
         },
@@ -129,7 +134,7 @@ function RazorpayCheckoutButton({
 
       const rzp = new window.Razorpay(options);
       rzp.on("payment.failed", (response: { error: { description: string } }) => {
-        toast.error(`Payment failed: ${response.error.description}`);
+        toast.error(`Payment failed: ${response.error?.description || "Transaction failed"}`);
         setLoading(false);
       });
       rzp.open();

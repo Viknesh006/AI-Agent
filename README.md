@@ -1,184 +1,184 @@
-# Full Stack Agentic App Builder with Next JS, Supabase, Gemini AI, Cline SDK, Shadcn UI Tutorial 🔥🔥
--
+# ⚡ AI Agent — Full-Stack Agentic Web App Builder
 
-## 📋 Table of Contents
+[![Next.js](https://img.shields.io/badge/Next.js-15-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
+[![Supabase](https://img.shields.io/badge/Supabase-Database-emerald?style=for-the-badge&logo=supabase)](https://supabase.com/)
+[![Clerk](https://img.shields.io/badge/Clerk-Auth-6C47FF?style=for-the-badge&logo=clerk)](https://clerk.com/)
+[![Razorpay](https://img.shields.io/badge/Razorpay-Payments-02042B?style=for-the-badge&logo=razorpay)](https://razorpay.com/)
+[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://ai-agent-khaki-zeta.vercel.app)
 
-- [Overview](#overview)
-- [Tech Stack](#tech-stack)
-- [Features](#features)
-- [Getting Started](#getting-started)
-- [Environment Variables](#environment-variables)
-- [Database Setup](#database-setup)
+> **Welcome to AI Agent!** Describe any web application in plain English, and watch the agent generate, run, and refine full-stack React applications in real time directly in your browser.
 
----
-
-## Overview
-
-A full-stack AI-powered React app generator where users describe what they want to build, and the AI writes production-ready React code that renders live in the browser — just like Bolt.new or Lovable.
-
-Users get a live Sandpack preview, a persistent chat history, image upload support, and a credit-based subscription system. Pro users can trigger a Cline AI agent that autonomously improves the generated app file by file.
+🌐 **Live Deployment**: [https://ai-agent-khaki-zeta.vercel.app](https://ai-agent-khaki-zeta.vercel.app)  
+📁 **GitHub Repository**: [https://github.com/Viknesh006/AI-Agent](https://github.com/Viknesh006/AI-Agent)
 
 ---
 
-## Tech Stack
+## 🚀 Key Features
+
+- 🧠 **Natural Language to Full-Stack App**: Generate complete React applications from simple prompts, including component hierarchy, Tailwind styling, and working interactive state.
+- ⚡ **Live In-Browser Sandpack Preview**: Real-time rendering and execution with instant hot-reloading using `@codesandbox/sandpack-react`.
+- 🤖 **Autonomous Multi-File Improver (Cline SDK Agent)**: Pro-tier AI agent that plans and iteratively improves code across multiple files via streaming tools.
+- 🛠️ **Instant "Fix with AI"**: Automatically detects runtime and compilation errors inside the live sandbox and suggests immediate context-aware fixes.
+- 🖼️ **Vision & Image-to-Code**: Attach screenshots, sketches, or wireframes to turn visual designs into responsive UI components via Supabase Storage.
+- 💳 **Subscription & Credit Management (Razorpay)**: Seamless tier upgrades (Starter & Pro) with automated credit top-up and HMAC-SHA256 signature verification.
+- 🔐 **Secure Authentication (Clerk)**: Google OAuth and email login with protected routes and auto-provisioned user records.
+- 💾 **Persistent Workspace History**: Every conversation, file state, and dependency set is automatically persisted in Supabase Postgres via Prisma ORM.
+- 📦 **One-Click Export to ZIP**: Download a ready-to-run Create React App project with complete dependencies and `package.json`.
+
+---
+
+## 🛠️ Tech Stack
 
 | Layer | Technology |
 |---|---|
-| Framework | Next.js 15 (App Router, TypeScript) |
-| Auth + Billing | Clerk |
-| Database | Supabase (via Prisma) |
-| Image Storage | Supabase Storage |
-| Rate Limiting | Arcjet |
-| AI Model | Gemini 3.5 Flash |
-| AI Agent (Improve) | Cline SDK (`@cline/sdk`) |
-| Code Editor + Preview | Sandpack (`@codesandbox/sandpack-react`) |
-| Styling | Tailwind CSS v4 + Shadcn UI |
-| ORM | Prisma (Postgres adapter) |
+| **Framework** | [Next.js 15](https://nextjs.org/) (App Router, Server Actions, React 19) |
+| **Language** | [TypeScript](https://www.typescriptlang.org/) |
+| **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) + [shadcn/ui](https://ui.shadcn.com/) |
+| **Code Editor & Preview** | [Sandpack React](https://sandpack.codesandbox.io/) |
+| **AI Models & Engine** | Gemini 3.5 Flash / OpenRouter AI Models |
+| **Agentic Framework** | [Cline SDK](https://github.com/cline/cline) (`@cline/sdk`) |
+| **Authentication** | [Clerk](https://clerk.com/) |
+| **Payments** | [Razorpay SDK](https://razorpay.com/docs/payments/payment-gateway/) |
+| **Database & ORM** | [Supabase](https://supabase.com/) Postgres + [Prisma](https://www.prisma.io/) |
+| **File / Media Storage** | Supabase Storage (`workspace-images`) |
+| **Security & Rate Limiting** | [Arcjet](https://arcjet.com/) |
+| **Hosting & Deployment** | [Vercel](https://vercel.com/) |
 
 ---
 
-## Features
+## 📦 Project Architecture
 
-### Landing Page
-- Prompt textarea with rotating placeholders and suggestion chips
-- Live browser mockup preview
-- Features section, how-it-works steps, pricing table (Clerk `<PricingTable />`)
-- Dark theme throughout
-
-### Auth (Clerk)
-- Google OAuth sign-in
-- User auto-created in Supabase on first login with free credits
-- Plan detection via Clerk `has()` — credits top-up on plan upgrade
-- Pricing modal accessible from the header credit badge
-
-### Workspace
-- Split-panel layout: Chat (left) + Code/Preview (right)
-- Full persistent chat history stored in Supabase
-- AI responses rendered with `react-markdown` and a live blinking cursor during streaming
-- Image upload via paperclip → Supabase Storage → CDN URL injected into prompt
-- Auto-scroll, hidden scrollbar, user avatars
-
-### AI Code Generation (`/api/gen-ai-code`)
-- Gemini 3.5 Flash with `thinkingConfig` enabled
-- Streams Gemini thought labels as live status steps in the chat panel
-- Returns strict JSON: `{ assistantMessage, title, files, dependencies }`
-- npm registry validation — hallucinated packages silently filtered
-- Atomic DB transaction: workspace upsert + credit deduction in one operation
-
-### Improve with AI — Cline SDK (`/api/improve`) — Pro + Starter
-- Cline `Agent` with two tools: `update_file` + `done_improving`
-- Agent streams reasoning live into the chat panel as it works
-- Files patched one at a time via SSE — Sandpack updates without remounting
-- `lifecycle: { completesRun: true }` ends the agent cleanly after all files are done
-- Gated to Starter and Pro plans
-
-### Fix with AI
-- Sandpack listens for runtime + compile errors
-- Error banner appears in Preview tab with "Fix with AI" button
-- Injects the error + context into Gemini and triggers a new generation
-
-### Code Panel (Sandpack)
-- Preview and Code tabs — auto-switches to Preview after each generation
-- Built-in CodeMirror editor (read-only), file explorer
-- Tailwind v3 loaded via CDN inside the preview iframe
-- Smart re-keying: `SandpackProvider` only remounts when file paths change, not contents
-- Export to ZIP — downloads a ready-to-run CRA project with `package.json`
-
-### Projects Page
-- Grid of all past workspaces with title, first prompt preview, message count, timestamp
-- Delete project with confirmation modal
-- Empty state with CTA
-
-### Token / Credit System
-- Free: 10 credits · Starter: 50 · Pro: 150
-- Cost: 1 credit per generation or improve
-- Checked client-side and server-side (402 response as backup)
-- Credits top up additively on plan upgrade, preserved on downgrade
+```
+AI-Agent/
+├── actions/                  # Server actions (Clerk auth sync, tokens)
+├── app/
+│   ├── api/
+│   │   ├── gen-ai-code/      # AI code generation endpoint (Gemini/OpenRouter)
+│   │   ├── improve/          # Autonomous Cline SDK improvement agent
+│   │   └── razorpay/         # Order creation & payment verification endpoints
+│   ├── projects/             # Saved workspaces dashboard
+│   ├── workspace/            # Core IDE & sandbox workspace
+│   ├── layout.tsx            # Root layout & providers
+│   └── page.tsx              # Modern landing page with live prompt bar & pricing
+├── components/
+│   ├── ChatPanel.tsx         # Streaming chat interface with thinking steps
+│   ├── CodePanel.tsx         # Sandpack code explorer, live preview, export to ZIP
+│   ├── Header.tsx            # Navigation, plan badges & credits indicator
+│   ├── PricingModal.tsx      # Razorpay payment & upgrade modal
+│   └── WorkspaceClient.tsx   # Split-screen responsive IDE workspace
+├── lib/
+│   ├── constants.ts          # Pricing plans, credit tiers & app config
+│   ├── prisma.ts             # Prisma DB client singleton
+│   └── supabase.ts           # Supabase client & storage utilities
+└── prisma/
+    └── schema.prisma         # User & Workspace database models
+```
 
 ---
 
-## Getting Started
+## 🏁 Getting Started
 
 ### Prerequisites
 
-- Node.js 22+
-- A Supabase project
-- A Clerk application
-- A Google AI Studio API key (Gemini)
+- **Node.js**: v18.18+ or v20+
+- **npm** / **pnpm** / **yarn**
+- **Accounts**:
+  - [Supabase](https://supabase.com/) (Postgres DB & Storage)
+  - [Clerk](https://clerk.com/) (Authentication)
+  - [Razorpay](https://razorpay.com/) (Payment Gateway)
+  - [OpenRouter](https://openrouter.ai/) or [Google AI Studio](https://aistudio.google.com/) (AI Keys)
 
-### Installation
+### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/roadsidecoder/buildai.git
-cd buildai
+git clone https://github.com/Viknesh006/AI-Agent.git
+cd AI-Agent
+```
+
+### 2. Install Dependencies
+
+```bash
 npm install
 ```
 
-Generate the Prisma client:
+### 3. Setup Environment Variables
+
+Create a `.env.local` file in the root directory:
+
+```env
+# Clerk Authentication
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...
+CLERK_SECRET_KEY=sk_test_...
+NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
+NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
+
+# Supabase
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+
+# Database (Supabase Postgres)
+DATABASE_URL="postgresql://postgres.[ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres"
+DIRECT_URL="postgresql://postgres.[ref]:[password]@db.[ref].supabase.co:5432/postgres"
+
+# AI Provider Keys
+OPENROUTER_API_KEY=sk-or-v1-...
+# GEMINI_API_KEY=...
+
+# Razorpay Payments
+RAZORPAY_KEY_ID=rzp_live_...
+NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_live_...
+RAZORPAY_KEY_SECRET=...
+
+# Arcjet Security
+ARCJET_KEY=ajkey_...
+
+# App URL
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+```
+
+### 4. Database Migration
 
 ```bash
 npx prisma generate
 npx prisma db push
 ```
 
-Run the development server:
+### 5. Run the Local Development Server
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## Environment Variables
+## 💎 Pricing & Plans
 
-Create a `.env.local` file in the root:
-
-```env
-# Clerk
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
-CLERK_SECRET_KEY=
-NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
-
-# Supabase
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
-
-# Database (Supabase Postgres connection string)
-DATABASE_URL=
-
-# Google Gemini
-GEMINI_API_KEY=
-
-# Arcjet
-ARCJET_KEY=
-```
+| Plan | Price | Generations / Credits | Features |
+|---|---|---|---|
+| **Free** | ₹0 | 10 credits / mo | Live Sandpack preview, export to ZIP, basic models |
+| **Starter** | ₹749 / mo | 50 credits / mo | Image uploads, vision-to-code, priority generation |
+| **Pro** | ₹2,499 / mo | 150 credits / mo | Autonomous Cline SDK Improver, fastest models, priority support |
 
 ---
 
-## Database Setup
+## 🚀 Deployment (Vercel)
 
-The Prisma schema has two models:
+1. Push your code to your GitHub repository.
+2. Import the repository in [Vercel](https://vercel.com).
+3. Set all environment variables from `.env.local` in the Vercel Dashboard under **Project Settings > Environment Variables**.
+4. Deploy!
 
-**User** — synced from Clerk on first login
-```
-id, clerkId, name, email, imageUrl, credits, plan, createdAt, updatedAt
-```
-
-**Workspace** — one per AI session
-```
-id, userId (FK), title, messages (JSON), fileData (JSON), createdAt, updatedAt
-```
-
-`fileData` stores both generated files and validated dependencies as a single JSON blob.
-
-Supabase Storage bucket: `workspace-images` — public, organized by `userId/workspaceId/`.
+Live URL: **[https://ai-agent-khaki-zeta.vercel.app](https://ai-agent-khaki-zeta.vercel.app)**
 
 ---
 
-## 🌟 Show your support
+## 📄 License
 
-Give a ⭐ if this project helped you learn something new!
-#
+This project is open-source and available under the [MIT License](LICENSE).
+
+---
+
+Made with ❤️ by [Viknesh](https://github.com/Viknesh006)

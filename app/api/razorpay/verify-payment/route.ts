@@ -12,18 +12,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
-    const {
-      razorpay_order_id,
-      razorpay_payment_id,
-      razorpay_signature,
-      planKey,
-    } = body as {
-      razorpay_order_id: string;
-      razorpay_payment_id: string;
-      razorpay_signature: string;
-      planKey: string;
-    };
+    const body = await req.json().catch(() => ({}));
+    const razorpay_order_id = body.razorpay_order_id || body.order_id;
+    const razorpay_payment_id = body.razorpay_payment_id || body.payment_id;
+    const razorpay_signature = body.razorpay_signature || body.signature;
+    const planKey = body.planKey;
+
+    if (!razorpay_order_id || !razorpay_payment_id || !razorpay_signature) {
+      return NextResponse.json(
+        { error: "Missing required payment verification fields" },
+        { status: 400 }
+      );
+    }
 
     // Verify HMAC-SHA256 signature
     const generatedSignature = crypto

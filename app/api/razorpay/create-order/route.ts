@@ -20,42 +20,56 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await req.json();
-    const { planKey } = body as { planKey: string };
+    const body = await req.json().catch(() => ({}));
+    const { planKey, amount: customAmount, currency = "INR", receipt: customReceipt } = body;
 
-    const plan = PRICING_PLANS.find((p) => p.key === planKey);
-    if (!plan || plan.razorpayPrice === 0) {
-      return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
+    let amountInPaise = customAmount;
+    if (!amountInPaise && planKey) {
+      const plan = PRICING_PLANS.find((p) => p.key === planKey);
+      if (!plan || plan.razorpayPrice === 0) {
+        return NextResponse.json({ error: "Invalid plan" }, { status: 400 });
+      }
+      amountInPaise = plan.razorpayPrice * 100;
     }
 
-    // Razorpay amounts are in the smallest currency unit (paise for INR)
-    const amountInPaise = plan.razorpayPrice * 100;
+    if (!amountInPaise || typeof amountInPaise !== "number" || amountInPaise < 100) {
+      return NextResponse.json(
+        { error: "Amount must be at least 100 paise" },
+        { status: 400 }
+      );
+    }
 
     // receipt must be ≤ 40 chars
     const shortId = userId.slice(-8);
     const ts = Date.now().toString().slice(-8);
-    const receipt = `rzp_${shortId}_${planKey}_${ts}`; // max ~28 chars
+    const receipt = customReceipt ? String(customReceipt).slice(0, 40) : `rzp_${shortId}_${planKey || "order"}_${ts}`;
 
     const order = await razorpay.orders.create({
-      amount: amountInPaise,
-      currency: "INR",
+      amount: Math.round(amountInPaise),
+      currency,
       receipt,
       notes: {
         userId,
-        planKey,
+        planKey: planKey || "",
       },
     });
 
+    const keyId = (process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? process.env.RAZORPAY_KEY_ID ?? "").trim();
+
     return NextResponse.json({
+      order_id: order.id,
       orderId: order.id,
       amount: order.amount,
       currency: order.currency,
+      keyId,
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error("Razorpay create-order error:", error);
-    return NextResponse.json(
-      { error: "Failed to create order" },
-      { status: 500 }
-    );
+    const errorMessage =
+      error?.error?.description ||
+      error?.description ||
+      error?.message ||
+      "Failed to create order";
+    return NextResponse.json({ error: errorMessage }, { status: 500 });
   }
 }

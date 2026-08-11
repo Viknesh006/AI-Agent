@@ -60,13 +60,15 @@ function LandingRazorpayButton({
         body: JSON.stringify({ planKey }),
       });
       if (!orderRes.ok) throw new Error((await orderRes.json()).error);
-      const { orderId, amount, currency } = await orderRes.json();
+      const data = await orderRes.json();
+      const orderId = data.order_id || data.orderId;
+      const { amount, currency } = data;
 
       const loaded = await loadScript();
       if (!loaded) throw new Error("Failed to load Razorpay.");
 
       const rzp = new window.Razorpay({
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+        key: data.keyId || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount,
         currency,
         name: "AI Agent",
@@ -82,15 +84,15 @@ function LandingRazorpayButton({
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ ...response, planKey }),
           });
-          if (!verifyRes.ok) { toast.error("Payment verification failed."); return; }
+          if (!verifyRes.ok) { toast.error("Payment verification failed."); setLoading(false); return; }
           toast.success(`🎉 Upgraded to ${planLabel}! Credits topped up.`);
           window.location.reload();
         },
         theme: { color: "#3b82f6" },
-        modal: { ondismiss: () => setLoading(false) },
+        modal: { ondismiss: () => { toast.info("Payment checkout cancelled."); setLoading(false); } },
       });
       rzp.on("payment.failed", (r: { error: { description: string } }) => {
-        toast.error(`Payment failed: ${r.error.description}`);
+        toast.error(`Payment failed: ${r.error?.description || "Transaction failed"}`);
         setLoading(false);
       });
       rzp.open();

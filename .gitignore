@@ -20,9 +20,11 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files (CONTAINS SECRETS - DO NOT COMMIT)
-.env*.local
-.env
-.env.production
+.env*
+*.env
+
+# res directory with secret keys
+res/
 
 # vercel
 .vercel
@@ -37,3 +39,4 @@ next-env.d.ts
 # agent scratch & test scripts
 scratch/
 scripts/test-*.mjs
+scripts/push-env-to-vercel.mjs
