@@ -37,7 +37,7 @@ export const PRICING_PLANS = [
     label: "Starter",
     description: "For developers who build regularly.",
     price: 9,
-    razorpayPrice: 749, // INR
+    razorpayPrice: 100, // INR
     featured: true,
     planId: "cplan_3DvxGsOeYA5bpJzGWPi8o7wScRD",
     active: false,

@@ -40,3 +40,4 @@ next-env.d.ts
 scratch/
 scripts/test-*.mjs
 scripts/push-env-to-vercel.mjs
+scripts/update-vercel-rzp.mjs

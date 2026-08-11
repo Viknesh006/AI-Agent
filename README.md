@@ -159,7 +159,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | Plan | Price | Generations / Credits | Features |
 |---|---|---|---|
 | **Free** | ₹0 | 10 credits / mo | Live Sandpack preview, export to ZIP, basic models |
-| **Starter** | ₹749 / mo | 50 credits / mo | Image uploads, vision-to-code, priority generation |
+| **Starter** | ₹100 / mo | 50 credits / mo | Image uploads, vision-to-code, priority generation |
 | **Pro** | ₹2,499 / mo | 150 credits / mo | Autonomous Cline SDK Improver, fastest models, priority support |
 
 ---
