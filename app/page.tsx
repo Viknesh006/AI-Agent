@@ -631,15 +631,34 @@ export default function LandingPage() {
           Upgrade when you&apos;re ready.
         </p>
 
-        <SignInButton mode="modal">
+        {isSignedIn ? (
           <Button
             size="lg"
-            className="relative h-11 rounded-full bg-white px-8"
+            className="relative h-11 rounded-full bg-white px-8 font-semibold text-black hover:bg-white/90"
+            onClick={() => {
+              const input = document.querySelector("textarea");
+              if (input) {
+                input.focus();
+                input.scrollIntoView({ behavior: "smooth", block: "center" });
+              } else {
+                router.push("/workspace");
+              }
+            }}
           >
-            Get started free
+            Start building now
             <ChevronRight className="h-4 w-4" />
           </Button>
-        </SignInButton>
+        ) : (
+          <SignInButton mode="modal">
+            <Button
+              size="lg"
+              className="relative h-11 rounded-full bg-white px-8 font-semibold text-black hover:bg-white/90"
+            >
+              Get started free
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </SignInButton>
+        )}
       </section>
 
       <footer className="relative z-10 border-t border-white/7 py-12 mx-auto px-6 flex flex-wrap items-center justify-center text-stone-400">
