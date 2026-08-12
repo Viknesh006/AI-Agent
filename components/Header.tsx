@@ -21,6 +21,8 @@ export default async function Header() {
             alt="JK AI Agent"
             width={100}
             height={100}
+            priority
+            unoptimized
             className="h-9 w-auto rounded-md"
           />
         </Link>

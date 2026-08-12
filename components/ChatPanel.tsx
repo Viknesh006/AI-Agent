@@ -211,6 +211,7 @@ export function ChatPanel({
                       alt="JK AI Agent"
                       width={24}
                       height={24}
+                      unoptimized
                       className="mt-0.5 h-6 w-6 shrink-0 rounded-md"
                     />
                     <div className="min-w-0 rounded-2xl rounded-tl-sm bg-white/5 px-3.5 py-2.5">
@@ -258,6 +259,7 @@ export function ChatPanel({
                 alt="JK AI Agent"
                 width={24}
                 height={24}
+                unoptimized
                 className="mt-0.5 h-6 w-6 shrink-0 rounded-md"
               />
               <div className="rounded-2xl rounded-tl-sm bg-white/5 px-3.5 py-3">
