@@ -21,7 +21,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Forge - AI App Builder",
+  title: "JK AI Agent - AI App Builder",
   description: "",
   icons: {
     icon: "/logo-short.jpeg",
