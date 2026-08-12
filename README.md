@@ -5,11 +5,11 @@
 [![Supabase](https://img.shields.io/badge/Supabase-Database-emerald?style=for-the-badge&logo=supabase)](https://supabase.com/)
 [![Clerk](https://img.shields.io/badge/Clerk-Auth-6C47FF?style=for-the-badge&logo=clerk)](https://clerk.com/)
 [![Razorpay](https://img.shields.io/badge/Razorpay-Payments-02042B?style=for-the-badge&logo=razorpay)](https://razorpay.com/)
-[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://ai-agent-khaki-zeta.vercel.app)
+[![Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://ai-agent-viknesh59.vercel.app)
 
 > **Welcome to AI Agent!** Describe any web application in plain English, and watch the agent generate, run, and refine full-stack React applications in real time directly in your browser.
 
-🌐 **Live Deployment**: [https://ai-agent-khaki-zeta.vercel.app](https://ai-agent-khaki-zeta.vercel.app)  
+🌐 **Live Deployment**: [https://ai-agent-viknesh59.vercel.app](https://ai-agent-viknesh59.vercel.app)  
 📁 **GitHub Repository**: [https://github.com/Viknesh006/AI-Agent](https://github.com/Viknesh006/AI-Agent)
 
 ---
@@ -40,7 +40,7 @@
 | **Agentic Framework** | [Cline SDK](https://github.com/cline/cline) (`@cline/sdk`) |
 | **Authentication** | [Clerk](https://clerk.com/) |
 | **Payments** | [Razorpay SDK](https://razorpay.com/docs/payments/payment-gateway/) |
-| **Database & ORM** | [Supabase](https://supabase.com/) Postgres + [Prisma](https://www.prisma.io/) |
+| **Database & ORM** | [Supabase](https://supabase.com/) Postgres + [Prisma](https://www.prisma.com/) |
 | **File / Media Storage** | Supabase Storage (`workspace-images`) |
 | **Security & Rate Limiting** | [Arcjet](https://arcjet.com/) |
 | **Hosting & Deployment** | [Vercel](https://vercel.com/) |
@@ -171,7 +171,7 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 3. Set all environment variables from `.env.local` in the Vercel Dashboard under **Project Settings > Environment Variables**.
 4. Deploy!
 
-Live URL: **[https://ai-agent-khaki-zeta.vercel.app](https://ai-agent-khaki-zeta.vercel.app)**
+Live URL: **[https://ai-agent-viknesh59.vercel.app](https://ai-agent-viknesh59.vercel.app)**
 
 ---
 
