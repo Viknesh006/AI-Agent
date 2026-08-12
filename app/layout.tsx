@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   title: "JK AI Agent - AI App Builder",
   description: "",
   icons: {
-    icon: "/logo-short.jpeg",
+    icon: "/jk-logo-short.jpeg",
   },
 };
 
