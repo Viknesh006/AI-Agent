@@ -5,7 +5,13 @@ export type MessageRole = "user" | "assistant";
 export interface Message {
   role: MessageRole;
   content: string;
+  /** Public CDN URL (Supabase storage) – preferred for display */
   imageUrl?: string;
+  /** Base64-encoded compressed JPEG – used when Supabase upload fails
+   *  and for sending as multimodal inline_data to Gemini vision API */
+  imageBase64?: string;
+  /** MIME type of the base64 data, e.g. "image/jpeg" */
+  imageMimeType?: string;
 }
 
 export interface FileData {

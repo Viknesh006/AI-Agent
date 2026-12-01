@@ -88,9 +88,25 @@ RULES:
 
 // ─── Gemini contents builder ──────────────────────────────────────────────────
 
+async function fetchImageAsBase64(
+  url: string
+): Promise<{ base64: string; mimeType: string } | null> {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+    if (!res.ok) return null;
+    const contentType = res.headers.get("content-type") ?? "image/jpeg";
+    const arrayBuffer = await res.arrayBuffer();
+    const base64 = Buffer.from(arrayBuffer).toString("base64");
+    return { base64, mimeType: contentType.split(";")[0].trim() };
+  } catch {
+    return null;
+  }
+}
+
 function buildContents(messages: Message[], fileData: FileData | null) {
   const trimmed = trimHistory(messages);
 
+  // Build async-safe synchronous version — image fetching is done in POST
   return trimmed.map((msg, idx) => {
     const role = msg.role === "assistant" ? "model" : "user";
 
@@ -98,10 +114,6 @@ function buildContents(messages: Message[], fileData: FileData | null) {
       const parts: object[] = [];
 
       let text = msg.content;
-
-      if (msg.imageUrl) {
-        text = `[The user has attached an image. Use this URL directly in the generated app where relevant (as img src, background-image, etc.): ${msg.imageUrl}]\n\n${text}`;
-      }
 
       const isLast = idx === trimmed.length - 1;
       if (isLast && fileData) {
@@ -111,6 +123,15 @@ function buildContents(messages: Message[], fileData: FileData | null) {
       }
 
       parts.push({ text });
+
+      // Attach image as inline_data if available
+      if ((msg as Message & { _inlineBase64?: string; _inlineMime?: string })._inlineBase64) {
+        const m = msg as Message & { _inlineBase64: string; _inlineMime: string };
+        parts.push({
+          inlineData: { mimeType: m._inlineMime, data: m._inlineBase64 },
+        });
+      }
+
       return { role, parts };
     }
 
@@ -233,22 +254,78 @@ export async function POST(request: NextRequest) {
 
         // Build OpenRouter messages
         const trimmed = trimHistory(messages);
-        const orMessages: { role: string; content: string }[] = [];
 
-        for (let i = 0; i < trimmed.length; i++) {
-          const msg = trimmed[i];
-          let content = msg.content;
+        // ── Resolve images for vision: prefer base64 inline; fall back to fetching URL ──
+        const resolvedMessages = await Promise.all(
+          trimmed.map(async (msg) => {
+            if (msg.role !== "user") return msg;
 
-          if (msg.role === "user" && msg.imageUrl) {
-            content = `[Image reference: ${msg.imageUrl}]\n\n${content}`;
+            // Already have base64 from client (upload failed path)
+            if ((msg as Message & { imageBase64?: string }).imageBase64) {
+              return {
+                ...msg,
+                _inlineBase64: (msg as Message & { imageBase64?: string }).imageBase64,
+                _inlineMime:
+                  (msg as Message & { imageMimeType?: string }).imageMimeType ??
+                  "image/jpeg",
+              };
+            }
+
+            // Remote URL path — fetch and convert for Gemini inline
+            if (msg.imageUrl) {
+              const fetched = await fetchImageAsBase64(msg.imageUrl);
+              if (fetched) {
+                return {
+                  ...msg,
+                  _inlineBase64: fetched.base64,
+                  _inlineMime: fetched.mimeType,
+                };
+              }
+              // If fetch failed, keep the URL reference in text (graceful degradation)
+            }
+
+            return msg;
+          })
+        );
+
+        // Build OpenRouter messages — use vision content array format
+        const orMessages: { role: string; content: string | object[] }[] = [];
+        for (let i = 0; i < resolvedMessages.length; i++) {
+          const msg = resolvedMessages[i];
+          const isLast = i === resolvedMessages.length - 1;
+          const extMsg = msg as Message & {
+            _inlineBase64?: string;
+            _inlineMime?: string;
+          };
+
+          let textContent = msg.content;
+          if (isLast && fileData) {
+            textContent +=
+              "\n\nCurrent project files for context:\n" +
+              JSON.stringify(fileData, null, 2);
           }
 
-          // Attach current fileData context to the last user message
-          if (msg.role === "user" && i === trimmed.length - 1 && fileData) {
-            content += "\n\nCurrent project files for context:\n" + JSON.stringify(fileData, null, 2);
+          const parts: object[] = [{ type: "text", text: textContent }];
+
+          // Attach image as vision content part
+          if (extMsg._inlineBase64) {
+            parts.push({
+              type: "image_url",
+              image_url: {
+                url: `data:${extMsg._inlineMime ?? "image/jpeg"};base64,${extMsg._inlineBase64}`,
+              },
+            });
+          } else if (msg.imageUrl) {
+            parts.push({
+              type: "image_url",
+              image_url: { url: msg.imageUrl },
+            });
           }
 
-          orMessages.push({ role: msg.role === "assistant" ? "assistant" : "user", content });
+          orMessages.push({
+            role: msg.role === "assistant" ? "assistant" : "user",
+            content: parts.length === 1 ? textContent : parts,
+          });
         }
 
         const targets: {
@@ -310,10 +387,14 @@ export async function POST(request: NextRequest) {
 
               if (target.provider === "gemini") {
                 const ai = new GoogleGenAI({ apiKey: target.key });
-                const lastMsg = orMessages[orMessages.length - 1]?.content ?? "";
+                // Use resolvedMessages so image inline_data parts are included
+                const geminiContents = buildContents(
+                  resolvedMessages as Message[],
+                  fileData
+                );
                 const response = await ai.models.generateContent({
                   model,
-                  contents: lastMsg,
+                  contents: geminiContents as Parameters<typeof ai.models.generateContent>[0]["contents"],
                   config: {
                     systemInstruction: SYSTEM_PROMPT,
                     responseMimeType: "application/json",

@@ -105,7 +105,12 @@ export function WorkspaceClient({
   };
 
   const handleGenerate = useCallback(
-    async (prompt: string, imageUrl?: string) => {
+    async (
+      prompt: string,
+      imageUrl?: string,
+      imageBase64?: string,
+      imageMimeType?: string
+    ) => {
       if (isGenerating) return;
       if (credits < MIN_CREDITS_TO_GENERATE) return;
 
@@ -113,6 +118,8 @@ export function WorkspaceClient({
         role: "user",
         content: prompt,
         ...(imageUrl ? { imageUrl } : {}),
+        ...(imageBase64 ? { imageBase64 } : {}),
+        ...(imageMimeType ? { imageMimeType } : {}),
       };
 
       const currentMessages = messagesRef.current;

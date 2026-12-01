@@ -76,6 +76,35 @@ const BASE_DEPENDENCIES: Record<string, string> = {
   "tailwind-merge": "latest",
 };
 
+/**
+ * Resolves Sandpack dependencies and pins `three` below 0.186.0 when requested
+ * as `latest` or `>=0.186`, because Three.js >=0.186 calls `process.emitWarning`
+ * in its CJS entry which is missing in Sandpack's browser `process` shim.
+ */
+function resolveSandpackDependencies(
+  extra?: Record<string, string>
+): Record<string, string> {
+  const merged: Record<string, string> = {
+    ...BASE_DEPENDENCIES,
+    ...(extra ?? {}),
+  };
+
+  const threeSpec = merged.three?.trim();
+  if (threeSpec) {
+    const match = threeSpec.match(/(\d+)\.(\d+)/);
+    const isUnsafeVersion =
+      threeSpec === "latest" ||
+      threeSpec === "*" ||
+      (match !== null &&
+        (Number(match[1]) > 0 || Number(match[2]) >= 186));
+    if (isUnsafeVersion) {
+      merged.three = "0.185.0";
+    }
+  }
+
+  return merged;
+}
+
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type ActiveTab = "preview" | "code";
@@ -236,11 +265,30 @@ function normalizeFiles(
     }
   }
 
-  // Inject custom /index.js with React.createElement safeguard
+  // Inject custom /index.js with process.emitWarning polyfill and React.createElement safeguard.
+  // Use require("./App") after the polyfill so static import hoisting doesn't evaluate
+  // dependencies (like three.cjs) before process.emitWarning is defined.
   normalized["/index.js"] = {
-    code: `import React from "react";
-import ReactDOM from "react-dom/client";
-import App from "./App";
+    code: `if (typeof process !== "undefined" && process && typeof process.emitWarning !== "function") {
+  process.emitWarning = function () {};
+}
+if (typeof globalThis !== "undefined" && globalThis.process && typeof globalThis.process.emitWarning !== "function") {
+  globalThis.process.emitWarning = function () {};
+}
+if (typeof window !== "undefined" && window.process && typeof window.process.emitWarning !== "function") {
+  window.process.emitWarning = function () {};
+}
+try {
+  var _proc = require("process");
+  if (_proc && typeof _proc.emitWarning !== "function") {
+    _proc.emitWarning = function () {};
+  }
+} catch (e) {}
+
+var React = require("react");
+var ReactDOM = require("react-dom/client");
+var _AppModule = require("./App");
+var App = _AppModule && _AppModule.default ? _AppModule.default : _AppModule;
 
 if (React && typeof React.createElement === "function") {
   const origCreateElement = React.createElement;
@@ -386,10 +434,7 @@ function SandpackInner({
           ? sandpack.files
           : fileData?.files ?? {};
 
-      const dependencies = {
-        ...BASE_DEPENDENCIES,
-        ...(fileData?.dependencies ?? {}),
-      };
+      const dependencies = resolveSandpackDependencies(fileData?.dependencies);
 
       const zip = new JSZip();
 
@@ -693,10 +738,7 @@ export function CodePanel({
   }, [fileData]);
 
   const files = normalizeFiles(fileData?.files);
-  const dependencies = {
-    ...BASE_DEPENDENCIES,
-    ...(fileData?.dependencies ?? {}),
-  };
+  const dependencies = resolveSandpackDependencies(fileData?.dependencies);
 
   // Key on fileData presence + sorted file paths + content lengths + sorted dependencies.
   // This ensures Sandpack remounts cleanly with fresh code when generation finishes.
